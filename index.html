@@ -254,7 +254,8 @@ $('#f').addEventListener('submit',e=>{
 /* ---------- Google Drive (OAuth token flow, tanpa client secret) ---------- */
 const SCOPE='https://www.googleapis.com/auth/drive.appdata',DBNAME='igd-notes-db.json';
 const API='https://www.googleapis.com/drive/v3',UP='https://www.googleapis.com/upload/drive/v3';
-const cid=()=>localStorage.getItem('igd_cid')||'',isOn=()=>localStorage.getItem('igd_on')==='1';
+const GOOGLE_CONFIG={clientId:"297742656743-h0ijdno3fi5sfaq0tuod9h12k6sq2i2r.apps.googleusercontent.com",scope:SCOPE};
+const cid=()=>localStorage.getItem('igd_cid')||GOOGLE_CONFIG.clientId,isOn=()=>localStorage.getItem('igd_on')==='1';
 let tok=null,tokExp=0;
 const loadGsi=()=>new Promise((ok,no)=>{if(window.google&&google.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('Tidak dapat memuat Google Sign-In'));document.head.appendChild(s)});
 async function getToken(interactive){
