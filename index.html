@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>IGD Notes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3b46">
+<meta name="description" content="IGD Notes – Consultation Template Library">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f7f8f7;--card:#fff;--ink:#14282c;--pri:#0f3b46;--acc:#1b8a82;--mut:#667476;--line:#e1e6e5;--bad:#b3392f;--warn:#c58a1a;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:12px;gap:8px}
+h1{margin:0;font-size:24px;line-height:1.1;letter-spacing:-.01em;color:var(--pri)}
+.sub{margin:2px 0 0;color:var(--mut);font-size:14px}
+.tr{display:flex;gap:6px;align-items:center}
+.ib{background:none;border:0;min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;cursor:pointer;color:var(--pri);font-weight:600}
+.ib:active{background:#e9eeed}
+.st{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 11px;cursor:pointer;color:var(--ink);min-height:36px}
+.dot{width:8px;height:8px;border-radius:50%;background:#aab4b5}
+.st.connected .dot{background:var(--acc)}.st.syncing .dot{background:var(--warn)}.st.synced .dot{background:#2e9e5b}.st.failed .dot{background:var(--bad)}
+#q{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
+#q:focus,.fld:focus{border-color:var(--acc);box-shadow:0 0 0 3px #1b8a8226}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-size:14px;cursor:pointer;color:var(--mut)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+h3{margin:18px 0 8px;font-size:14px;font-weight:600;color:var(--mut)}
+.rec{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.rec .card{flex:none;min-width:140px;max-width:200px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;margin-bottom:8px}
+.card:active{background:#eef3f2}
+.card b{display:block;font-size:16px;color:var(--pri);margin-bottom:3px}
+.card small{color:var(--mut);font-size:13px}
+.rec .card{margin:0}
+#list{padding-bottom:110px}
+.tag{display:inline-block;font-size:13px;color:var(--acc);background:#1b8a8214;border-radius:6px;padding:2px 8px}
+.empty{text-align:center;padding:48px 12px;color:var(--mut)}
+.empty p{margin:0 0 16px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:48px;padding:0 18px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.danger{color:var(--bad)}
+.btn:active{opacity:.85}
+.fab{position:fixed;right:max(18px,calc(50% - 342px));bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:32px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #0f3b4640}
+.bar{display:flex;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:4px}
+h2{margin:10px 0 8px;font-size:24px;line-height:1.2;color:var(--pri)}
+pre{white-space:pre-wrap;word-wrap:break-word;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0 120px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.row{display:flex;gap:8px}.grow{flex:1}
+label{display:block;font-size:14px;color:var(--mut);margin:16px 0 6px}
+.fld{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;outline:none}
+textarea.fld{min-height:52vh;resize:vertical;line-height:1.6}
+.err{color:var(--bad);font-size:14px;margin-top:6px}
+#f .row{margin:18px 0 40px}
+dialog{border:0;border-radius:16px;padding:20px;width:min(440px,92vw);color:var(--ink)}
+dialog::backdrop{background:#0f2a2e66}
+dialog h2{margin-top:0}
+dialog p{font-size:14px;color:var(--mut);margin:6px 0}
+dialog .row{flex-wrap:wrap;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pri);color:#fff;padding:11px 18px;border-radius:10px;font-size:15px;z-index:9;max-width:90vw;text-align:center}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<div id="home" class="view">
+  <header class="wrap top">
+    <div><h1>IGD Notes</h1><p class="sub">Consultation Template Library</p></div>
+    <div class="tr">
+      <button id="st" class="st" title="Status sinkronisasi"><i class="dot"></i><span></span></button>
+      <button id="gear" class="ib" aria-label="Pengaturan">Atur</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Cari diagnosis atau kategori" autocomplete="off" aria-label="Cari template">
+    <div id="cats" class="cats"></div>
+    <div id="recent"></div>
+    <div id="list"></div>
+  </div>
+  <button id="fab" class="fab" aria-label="Tambah template">+</button>
+</div>
+
+<div id="detail" class="view" hidden>
+  <div class="wrap bar"><button class="ib" data-back>← Dashboard</button></div>
+  <div class="wrap">
+    <span id="dCat" class="tag"></span>
+    <h2 id="dTitle"></h2>
+    <pre id="dBody"></pre>
+  </div>
+  <div class="dock"><div class="wrap row">
+    <button id="bCopy" class="btn pri grow">Copy Template</button>
+    <button id="bEdit" class="btn">Edit</button>
+    <button id="bDel" class="btn danger">Hapus</button>
+  </div></div>
+</div>
+
+<div id="form" class="view" hidden>
+  <div class="wrap bar"><h2 id="fHead" style="margin:6px 0">Template baru</h2></div>
+  <form id="f" class="wrap" novalidate>
+    <label for="fTitle">Judul diagnosis</label>
+    <input id="fTitle" class="fld" placeholder="Contoh: STEMI" autocomplete="off">
+    <label for="fCat">Kategori</label>
+    <select id="fCat" class="fld"></select>
+    <label for="fBody">Isi template</label>
+    <textarea id="fBody" class="fld" spellcheck="false"></textarea>
+    <div id="fErr" class="err" hidden></div>
+    <div class="row"><button type="submit" class="btn pri grow">Simpan Template</button><button type="button" class="btn" data-back>Batal</button></div>
+  </form>
+</div>
+
+<dialog id="dlg">
+  <h2>Google Drive</h2>
+  <p id="dStat"></p>
+  <label for="cid" style="margin-top:12px">Google OAuth Client ID</label>
+  <input id="cid" class="fld" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+  <p>Client ID dibuat di Google Cloud Console (lihat panduan). Data disimpan di folder tersembunyi aplikasi (appDataFolder) di Drive Anda.</p>
+  <div class="row">
+    <button id="bConn" class="btn pri grow">Simpan dan hubungkan</button>
+    <button id="bDisc" class="btn">Putuskan</button>
+    <button id="bExp" class="btn">Ekspor JSON</button>
+    <button id="bClose" class="btn">Tutup</button>
+  </div>
+</dialog>
+
+<div id="toast" hidden></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now=()=>new Date().toISOString();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const CATS=['Kardiovaskular','Respirasi','Neurologi','Trauma dan Ortopedi','Gastrointestinal','Urologi','Obstetri dan Ginekologi','Pediatri','Infeksi','Penyakit Dalam','Lainnya'];
+const ALIAS={'Kardiovaskular':'jantung kardio cardio pembuluh darah','Respirasi':'paru napas pernapasan pulmo','Neurologi':'saraf otak neuro','Trauma dan Ortopedi':'tulang patah fraktur trauma ortho','Gastrointestinal':'pencernaan perut lambung usus gastro','Urologi':'ginjal kemih saluran kencing uro','Obstetri dan Ginekologi':'kehamilan hamil kandungan obgyn persalinan','Pediatri':'anak bayi balita','Infeksi':'infeksi kuman sepsis','Penyakit Dalam':'interna','Lainnya':''};
+const SKELETON=`Assalamualaikum wr. wb.
+
+Selamat malam Dokter, izin konsul pasien dari IGD.
+
+Identitas:
+Nama:
+Usia:
+
+S/
+Keluhan utama:
+Riwayat penyakit sekarang:
+Riwayat penyakit dahulu:
+
+O/
+Keadaan umum:
+Kesadaran:
+TD:
+HR:
+RR:
+SpO2:
+Suhu:
+
+Pemeriksaan fisik:
+Pemeriksaan penunjang:
+
+A/
+
+
+P/
+Mohon advis dan tatalaksana selanjutnya.
+
+Terima kasih, Dokter.`;
+
+/* ---------- State & IndexedDB ---------- */
+let S={templates:[],deleted:[],dirty:[],lastSync:null,fileId:null,push:false,rev:0};
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('igdnotes',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const kv=async(m,k,v)=>{const d=await idb;return new Promise((ok,no)=>{const o=d.transaction('kv',m==='get'?'readonly':'readwrite').objectStore('kv');const q=m==='get'?o.get(k):o.put(v,k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+const persist=()=>kv('put','state',S).catch(e=>toast('Gagal menyimpan lokal: '+e.message));
+const mut=()=>{S.rev++;persist();render();sched()};
+
+/* ---------- UI helpers ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+let cat='Semua',curId=null,depth=0;
+function show(v){['home','detail','form'].forEach(x=>$('#'+x).hidden=x!==v);window.scrollTo(0,0)}
+function route(v){
+  const t=S.templates.find(x=>x.id===curId);
+  if(v==='detail'&&t){fillDetail(t);show('detail')}
+  else if(v==='form'){show('form')}
+  else{render();show('home')}
+}
+function nav(v){history.pushState({v,d:++depth},'');route(v)}
+function goHome(){if(depth>0)history.go(-depth);else route('home')}
+window.addEventListener('popstate',e=>{depth=e.state?.d||0;route(e.state?.v||'home')});
+document.addEventListener('click',e=>{if(e.target.closest('[data-back]')){depth>0?history.back():route('home')}});
+
+/* ---------- Home ---------- */
+const match=(t,q)=>{const h=(t.title+' '+t.category+' '+(ALIAS[t.category]||'')).toLowerCase();return q.split(/\s+/).filter(Boolean).every(w=>h.includes(w))};
+const card=t=>`<button class="card" data-id="${t.id}"><b>${esc(t.title)}</b><span class="tag">${esc(t.category)}</span></button>`;
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  $('#cats').innerHTML=['Semua',...CATS].map(c=>`<button class="chip${c===cat?' on':''}" data-c="${c}">${c}</button>`).join('');
+  const L=S.templates.filter(t=>(cat==='Semua'||t.category===cat)&&(!q||match(t,q))).sort((a,b)=>a.title.localeCompare(b.title,'id'));
+  const rec=S.templates.filter(t=>t.lastUsedAt).sort((a,b)=>b.lastUsedAt.localeCompare(a.lastUsedAt)).slice(0,5);
+  $('#recent').innerHTML=(!q&&cat==='Semua'&&rec.length)?`<h3>Terakhir digunakan</h3><div class="rec">${rec.map(card).join('')}</div>`:'';
+  let h='';
+  if(!S.templates.length)h=`<div class="empty"><p>Belum ada template. Buat template konsultasi pertama Anda.</p><button class="btn pri" data-add>Buat template pertama</button></div>`;
+  else if(!L.length)h=`<div class="empty"><p>Template tidak ditemukan</p><button class="btn pri" data-add>Tambah template</button></div>`;
+  else h=(q||cat!=='Semua'?'':'<h3>Semua template</h3>')+L.map(card).join('');
+  $('#list').innerHTML=h;
+}
+$('#q').addEventListener('input',render);
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]');if(c){cat=c.dataset.c;render()}
+  const k=e.target.closest('[data-id]');if(k){curId=k.dataset.id;nav('detail')}
+  if(e.target.closest('[data-add]'))openForm(null,$('#q').value.trim());
+});
+$('#fab').onclick=()=>openForm(null);
+
+/* ---------- Detail ---------- */
+function fillDetail(t){$('#dTitle').textContent=t.title;$('#dCat').textContent=t.category;$('#dBody').textContent=t.content}
+$('#bCopy').onclick=async()=>{
+  const t=S.templates.find(x=>x.id===curId);if(!t)return;
+  try{await navigator.clipboard.writeText(t.content)}catch{const a=document.createElement('textarea');a.value=t.content;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+  t.lastUsedAt=now();S.push=true;mut();toast('Template berhasil disalin');
+};
+$('#bEdit').onclick=()=>openForm(curId);
+$('#bDel').onclick=()=>{
+  const t=S.templates.find(x=>x.id===curId);if(!t)return;
+  if(!confirm(`Hapus template "${t.title}"? Tindakan ini tidak dapat dibatalkan.`))return;
+  S.templates=S.templates.filter(x=>x.id!==t.id);S.dirty=S.dirty.filter(x=>x!==t.id);
+  S.deleted.push({id:t.id,deletedAt:now()});mut();toast('Template dihapus');curId=null;goHome();
+};
+
+/* ---------- Form ---------- */
+$('#fCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+let editing=null;
+function openForm(id,title=''){
+  editing=id;const t=S.templates.find(x=>x.id===id);
+  $('#fHead').textContent=t?'Edit template':'Template baru';
+  $('#fTitle').value=t?t.title:title;$('#fCat').value=t?t.category:(cat!=='Semua'?cat:'Lainnya');
+  $('#fBody').value=t?t.content:SKELETON;$('#fErr').hidden=true;nav('form');
+}
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('#fTitle').value.trim(),content=$('#fBody').value.replace(/\s+$/,''),category=$('#fCat').value;
+  if(!title||!content){const r=$('#fErr');r.textContent='Judul diagnosis dan isi template wajib diisi.';r.hidden=false;return}
+  const t=S.templates.find(x=>x.id===editing);
+  if(t){Object.assign(t,{title,category,content,updatedAt:now()});S.dirty.includes(t.id)||S.dirty.push(t.id)}
+  else{const n={id:uid(),title,category,content,createdAt:now(),updatedAt:now(),lastUsedAt:null};S.templates.push(n);S.dirty.push(n.id)}
+  mut();toast('Template disimpan');editing=null;curId=null;$('#q').value='';goHome();
+});
+
+/* ---------- Google Drive (OAuth token flow, tanpa client secret) ---------- */
+const SCOPE='https://www.googleapis.com/auth/drive.appdata',DBNAME='igd-notes-db.json';
+const API='https://www.googleapis.com/drive/v3',UP='https://www.googleapis.com/upload/drive/v3';
+const cid=()=>localStorage.getItem('igd_cid')||'',isOn=()=>localStorage.getItem('igd_on')==='1';
+let tok=null,tokExp=0;
+const loadGsi=()=>new Promise((ok,no)=>{if(window.google&&google.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('Tidak dapat memuat Google Sign-In'));document.head.appendChild(s)});
+async function getToken(interactive){
+  if(tok&&Date.now()<tokExp-60000)return tok;
+  if(!cid())throw new Error('Client ID belum diisi');
+  await loadGsi();
+  return new Promise((ok,no)=>{
+    google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE,
+      callback:r=>{if(r.error)return no(new Error(r.error));tok=r.access_token;tokExp=Date.now()+r.expires_in*1000;localStorage.setItem('igd_on','1');ok(tok)},
+      error_callback:e=>no(new Error(e.type==='popup_failed_to_open'||e.type==='popup_closed'?'Ketuk status untuk menghubungkan ulang':(e.type||'Autentikasi gagal')))
+    }).requestAccessToken({prompt:interactive?'select_account':''});
+  });
+}
+async function dr(url,opt={}){
+  const t=await getToken(false);
+  const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+t,...(opt.headers||{})}});
+  if(!r.ok){if(r.status===401)tok=null;const e=new Error('Drive error '+r.status);e.status=r.status;throw e}
+  return r;
+}
+async function findFile(){
+  const q=encodeURIComponent(`name='${DBNAME}' and 'appDataFolder' in parents and trashed=false`);
+  const j=await(await dr(`${API}/files?spaces=appDataFolder&q=${q}&fields=files(id)&orderBy=${encodeURIComponent('modifiedTime desc')}`)).json();
+  return j.files[0]?.id||null;
+}
+async function createFile(body){
+  const b='igdb'+Date.now();
+  const m=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:DBNAME,parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
+  return(await(await dr(`${UP}/files?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:m})).json()).id;
+}
+const updateFile=(id,body)=>dr(`${UP}/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+
+/* Penggabungan: edit yang bentrok tidak menimpa diam-diam; versi lokal disimpan sebagai salinan */
+function merge(L,R){
+  const mp=a=>Object.fromEntries(a.map(x=>[x.id,x]));
+  const lt=mp(L.templates),rt=mp(R.templates),ld=mp(L.deleted),rd=mp(R.deleted);
+  const out=[],dead=[];let conf=0;
+  for(const id of new Set([...Object.keys(lt),...Object.keys(rt),...Object.keys(ld),...Object.keys(rd)])){
+    const l=lt[id],r=rt[id];let t=l||r;
+    if(l&&r&&l.updatedAt!==r.updatedAt){
+      if(S.dirty.includes(id)&&r.updatedAt>(S.lastSync||'')){
+        t=r;out.push({...l,id:uid(),title:l.title+' (salinan lokal)',createdAt:now(),updatedAt:now()});conf++;
+      }else t=l.updatedAt>r.updatedAt?l:r;
+    }
+    if(l&&r)t={...t,lastUsedAt:[l.lastUsedAt,r.lastUsedAt].filter(Boolean).sort().pop()||null};
+    const d=[ld[id]?.deletedAt,rd[id]?.deletedAt].filter(Boolean).sort().pop();
+    if(t&&d&&t.updatedAt<=d)t=null;
+    if(t)out.push(t);else if(d&&Date.now()-Date.parse(d)<90*864e5)dead.push({id,deletedAt:d});
+  }
+  return{templates:out,deleted:dead,conf};
+}
+
+let busy=false,again=false,timer,stKey='off',stMsg='';
+const sched=(ms=1500)=>{clearTimeout(timer);timer=setTimeout(()=>sync(),ms)};
+async function sync(manual){
+  if(!isOn()&&!manual)return;
+  if(!navigator.onLine){setSt('offline');return}
+  if(busy){again=true;return}
+  busy=true;setSt('syncing');
+  const t0=now(),rev=S.rev;
+  try{
+    await getToken(!!manual);setSt('connected');setSt('syncing');
+    if(!S.fileId)S.fileId=await findFile();
+    let remote={templates:[],deleted:[]};
+    if(S.fileId){
+      try{remote=JSON.parse(await(await dr(`${API}/files/${S.fileId}?alt=media`)).text())}
+      catch(e){if(e.status===404)S.fileId=null;else throw new Error(e.status?e.message:'Database di Drive tidak valid; tidak ditimpa')}
+      if(!Array.isArray(remote.templates))throw new Error('Database di Drive tidak valid; tidak ditimpa');
+      remote.deleted=remote.deleted||[];
+    }
+    const m=merge(S,remote);
+    if(!S.fileId||S.dirty.length||S.push||m.conf){
+      const body=JSON.stringify({version:1,updatedAt:t0,templates:m.templates,deleted:m.deleted});
+      if(S.fileId)await updateFile(S.fileId,body);else S.fileId=await createFile(body);
+    }
+    if(S.rev===rev){S.templates=m.templates;S.deleted=m.deleted;S.dirty=[];S.push=false}
+    S.lastSync=t0;await persist();render();
+    if(m.conf)toast(`${m.conf} template bentrok; versi lokal disimpan sebagai salinan`);
+    setSt('synced');
+  }catch(e){if(e.status===401)tok=null;setSt('failed',e.message)}
+  finally{busy=false;if(again||S.rev!==rev){again=false;sched(300)}}
+}
+const LBL={off:'Hubungkan Drive',connected:'Connected',syncing:'Syncing…',synced:'Synced',failed:'Sync Failed',offline:'Offline, tersimpan lokal'};
+function setSt(k,m=''){stKey=k;stMsg=m;const b=$('#st');b.className='st '+k;b.querySelector('span').textContent=LBL[k];b.title=m||LBL[k];if($('#dlg').open)dStat()}
+$('#st').onclick=()=>{if(!isOn())openDlg();else sync(true)};
+window.addEventListener('online',()=>sched(300));
+window.addEventListener('offline',()=>setSt('offline'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sched(500)});
+
+/* ---------- Pengaturan ---------- */
+const dStat=()=>{$('#dStat').textContent=(isOn()?'Status: '+LBL[stKey]:'Belum terhubung')+(stMsg?' ('+stMsg+')':'')+(S.lastSync?'. Sinkron terakhir: '+new Date(S.lastSync).toLocaleString('id-ID'):'')+'.'};
+function openDlg(){$('#cid').value=cid();dStat();$('#dlg').showModal()}
+$('#gear').onclick=openDlg;$('#bClose').onclick=()=>$('#dlg').close();
+$('#bConn').onclick=()=>{
+  const v=$('#cid').value.trim();
+  if(!/\.apps\.googleusercontent\.com$/.test(v)){stMsg='Client ID tidak valid';dStat();return}
+  localStorage.setItem('igd_cid',v);tok=null;$('#dlg').close();sync(true);
+};
+$('#bDisc').onclick=()=>{
+  if(tok&&window.google)google.accounts.oauth2.revoke(tok);
+  tok=null;localStorage.removeItem('igd_on');S.fileId=null;persist();setSt('off');dStat();toast('Drive diputuskan. Data lokal tetap ada.');
+};
+$('#bExp').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,templates:S.templates},null,2)],{type:'application/json'}));
+  a.download='igd-notes-backup.json';a.click();URL.revokeObjectURL(a.href);
+};
+
+/* ---------- Init ---------- */
+(async()=>{
+  try{const s=await kv('get','state');if(s)S={...S,...s}}catch(e){toast('IndexedDB tidak tersedia')}
+  render();setSt(isOn()?(navigator.onLine?'connected':'offline'):'off');
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(isOn()&&navigator.onLine){loadGsi().catch(()=>{});sched(400)}
+})();
+</script>
+</body>
+</html>
