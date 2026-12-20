@@ -123,6 +123,7 @@ dialog .row{flex-wrap:wrap;margin-top:14px}
   <p>Client ID dibuat di Google Cloud Console (lihat panduan). Data disimpan di folder tersembunyi aplikasi (appDataFolder) di Drive Anda.</p>
   <div class="row">
     <button id="bConn" class="btn pri grow">Simpan dan hubungkan</button>
+    <button id="bInst" class="btn" hidden>Install aplikasi</button>
     <button id="bDisc" class="btn">Putuskan</button>
     <button id="bExp" class="btn">Ekspor JSON</button>
     <button id="bClose" class="btn">Tutup</button>
@@ -361,6 +362,11 @@ $('#bExp').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,templates:S.templates},null,2)],{type:'application/json'}));
   a.download='igd-notes-backup.json';a.click();URL.revokeObjectURL(a.href);
 };
+
+let ip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#bInst').hidden=false});
+$('#bInst').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('#bInst').hidden=true};
+window.addEventListener('appinstalled',()=>toast('Aplikasi terpasang'));
 
 /* ---------- Init ---------- */
 (async()=>{
