@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0f3b46">
 <meta name="description" content="IGD Notes – Consultation Template Library">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b46'/%3E%3Crect x='28' y='16' width='8' height='32' rx='3' fill='%23fff'/%3E%3Crect x='16' y='28' width='32' height='8' rx='3' fill='%231b8a82'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f7f8f7;--card:#fff;--ink:#14282c;--pri:#0f3b46;--acc:#1b8a82;--mut:#667476;--line:#e1e6e5;--bad:#b3392f;--warn:#c58a1a;color-scheme:light}
@@ -40,6 +40,16 @@ h3{margin:18px 0 8px;font-size:14px;font-weight:600;color:var(--mut)}
 .card b{display:block;font-size:16px;color:var(--pri);margin-bottom:3px}
 .card small{color:var(--mut);font-size:13px}
 .rec .card{margin:0}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
+.hd h3{margin:0}
+.vts{display:flex;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:2px}
+.vt{border:0;background:none;width:40px;height:36px;border-radius:8px;color:var(--mut);cursor:pointer;display:grid;place-items:center}
+.vt.on{background:#e6eceb;color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid .card{margin:0;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.grid .card b{overflow-wrap:anywhere}
+.grid .card .tag{align-self:flex-start}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
 #list{padding-bottom:110px}
 .tag{display:inline-block;font-size:13px;color:var(--acc);background:#1b8a8214;border-radius:6px;padding:2px 8px}
 .empty{text-align:center;padding:48px 12px;color:var(--mut)}
@@ -126,8 +136,10 @@ dialog .row{flex-wrap:wrap;margin-top:14px}
     <button id="bInst" class="btn" hidden>Install aplikasi</button>
     <button id="bDisc" class="btn">Putuskan</button>
     <button id="bExp" class="btn">Ekspor JSON</button>
+    <button id="bDiag" class="btn">Cek PWA</button>
     <button id="bClose" class="btn">Tutup</button>
   </div>
+<pre id="dDiag" hidden style="font-size:13px;margin:12px 0 0;padding:10px"></pre>
 </dialog>
 
 <div id="toast" hidden></div>
@@ -182,7 +194,7 @@ const mut=()=>{S.rev++;persist();render();sched()};
 
 /* ---------- UI helpers ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
-let cat='Semua',curId=null,depth=0;
+let cat='Semua',curId=null,depth=0,vw=(()=>{try{return localStorage.getItem('igd_view')==='list'?'list':'grid'}catch{return'grid'}})();
 function show(v){['home','detail','form'].forEach(x=>$('#'+x).hidden=x!==v);window.scrollTo(0,0)}
 function route(v){
   const t=S.templates.find(x=>x.id===curId);
@@ -207,12 +219,13 @@ function render(){
   let h='';
   if(!S.templates.length)h=`<div class="empty"><p>Belum ada template. Buat template konsultasi pertama Anda.</p><button class="btn pri" data-add>Buat template pertama</button></div>`;
   else if(!L.length)h=`<div class="empty"><p>Template tidak ditemukan</p><button class="btn pri" data-add>Tambah template</button></div>`;
-  else h=(q||cat!=='Semua'?'':'<h3>Semua template</h3>')+L.map(card).join('');
+  else h=`<div class="hd"><h3>${q||cat!=='Semua'?L.length+' template':'Semua template'}</h3><div class="vts"><button class="vt${vw==='grid'?' on':''}" data-v="grid" aria-label="Tampilan grid" aria-pressed="${vw==='grid'}"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="10" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="10" width="6" height="6" rx="1.5"/><rect x="10" y="10" width="6" height="6" rx="1.5"/></svg></button><button class="vt${vw==='list'?' on':''}" data-v="list" aria-label="Tampilan daftar" aria-pressed="${vw==='list'}"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><rect x="2" y="3" width="14" height="3" rx="1.5"/><rect x="2" y="7.5" width="14" height="3" rx="1.5"/><rect x="2" y="12" width="14" height="3" rx="1.5"/></svg></button></div></div><div class="${vw==='grid'?'grid':''}">${L.map(card).join('')}</div>`;
   $('#list').innerHTML=h;
 }
 $('#q').addEventListener('input',render);
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]');if(c){cat=c.dataset.c;render()}
+  const v=e.target.closest('[data-v]');if(v){vw=v.dataset.v;try{localStorage.setItem('igd_view',vw)}catch{}render()}
   const k=e.target.closest('[data-id]');if(k){curId=k.dataset.id;nav('detail')}
   if(e.target.closest('[data-add]'))openForm(null,$('#q').value.trim());
 });
@@ -368,11 +381,23 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#bI
 $('#bInst').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$('#bInst').hidden=true};
 window.addEventListener('appinstalled',()=>toast('Aplikasi terpasang'));
 
+$('#bDiag').onclick=async()=>{
+  const o=$('#dDiag');o.hidden=false;o.textContent='Memeriksa…';
+  const chk=async u=>{try{const x=await fetch(u,{cache:'no-store'});return x.ok?'OK':'HTTP '+x.status+' (file tidak ditemukan)'}catch{return'gagal dimuat'}};
+  const r=['Alamat: '+location.href];
+  for(const u of ['manifest.json','sw.js','icon-192.png','icon-512.png'])r.push(u+': '+await chk(u));
+  r.push('HTTPS: '+(location.protocol==='https:'||location.hostname==='localhost'?'OK':'TIDAK, PWA butuh HTTPS'));
+  let g=null;try{g=await navigator.serviceWorker.getRegistration()}catch{}
+  r.push('Service worker: '+(g?(g.active?'aktif':'terdaftar, belum aktif'):'belum terdaftar'+(window.swErr?' ('+window.swErr+')':'')));
+  r.push('Mode: '+(matchMedia('(display-mode: standalone)').matches?'sudah terpasang':'di browser'));
+  o.textContent=r.join('\n');
+};
+
 /* ---------- Init ---------- */
 (async()=>{
   try{const s=await kv('get','state');if(s)S={...S,...s}}catch(e){toast('IndexedDB tidak tersedia')}
   render();setSt(isOn()?(navigator.onLine?'connected':'offline'):'off');
-  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(e=>{window.swErr=e.message});
   if(isOn()&&navigator.onLine){loadGsi().catch(()=>{});sched(400)}
 })();
 </script>
